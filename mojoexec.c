@@ -33,6 +33,13 @@ Java_git_artdeell_mojoexec_MojoExec_prepareEgl(JNIEnv *env, jclass clazz, jstrin
                                                jint gles_version) {
     save_jvm_string(env, &native_egl_path, egl_path);
     if(native_egl_path == NULL) return false;
+
+    if(use_bypass) {
+        linker_ns_dlopen("libEGL.so", RTLD_GLOBAL | RTLD_NOW);
+    } else {
+        dlopen("libEGL.so", RTLD_GLOBAL | RTLD_NOW);
+    }
+
     if(use_bypass && !linker_ns_load(mojoexec_native_dir)) return false;
     egl_use_bypass = use_bypass;
     void* preload_handle = mojoexec_acq_egl_handle();
