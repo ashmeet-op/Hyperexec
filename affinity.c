@@ -2,7 +2,7 @@
 // Created by maks on 19.06.2023.
 //
 
-#define _GNU_SOURCE
+#define _GNU_SOURCE // Well...
 
 #include <linux/limits.h>
 #include <stdbool.h>
@@ -13,6 +13,8 @@
 #include <sched.h>
 #include <string.h>
 #include <jni.h>
+#include <spawn.h>
+
 
 #include "mojoexec.h"
 
@@ -55,15 +57,14 @@ static void create_affinity_set() {
     }
     printf("MojoExec: big CPU number is %u, frequency %lu Hz\n", big_core_id, max_freq);
     CPU_ZERO(&bigcore_affinity_set);
-    CPU_SET(big_core_id, &bigcore_affinity_set);
+    CPU_SET_S(big_core_id, CPU_SETSIZE, &bigcore_affinity_set);
     has_affinity_set = true;
 }
 
 void mojoexec_make_bigcore_affine() {
-    if(!should_use_affinity) return;
     if(big_core_affine) return;
     if(!has_affinity_set) create_affinity_set();
-    int result = sched_setaffinity(0, sizeof(cpu_set_t), &bigcore_affinity_set);
+    int result = sched_setaffinity(0, CPU_SETSIZE, &bigcore_affinity_set);
     if(result != 0) {
         printf("MojoExec: setting affinity failed: %s\n", strerror(result));
     }else{
