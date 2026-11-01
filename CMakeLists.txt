@@ -33,3 +33,10 @@ target_link_options(mojoexec PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURC
 set_target_properties(mojoexec PROPERTIES
         LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/version.script"
 )
+
+add_library(mojoexec_fopen_hook SHARED
+        driver_helper/fopen_hook.c)
+target_include_directories(mojoexec_fopen_hook PUBLIC include)
+target_include_directories(mojoexec_fopen_hook PRIVATE ".")
+target_link_options(mojoexec_fopen_hook PRIVATE "-Wl,-z,global")
+target_link_libraries(mojoexec_fopen_hook PRIVATE mojoexec)

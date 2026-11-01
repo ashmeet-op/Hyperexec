@@ -11,8 +11,22 @@
 #include <driver_helper/nsbypass.h>
 #include <android/dlext.h>
 #include <mojoexec.h>
+#include <string.h>
 
 static bool turnip_enabled = false;
+static char* config_override = NULL;
+
+static void save_jvm_string(JNIEnv* env, char** target, jstring str) {
+    if(*target != NULL) free(*target);
+    if(str == NULL) {
+        *target = NULL;
+        return;
+    }
+
+    const char* path = (*env)->GetStringUTFChars(env, str, NULL);
+    *target = strdup(path);
+    (*env)->ReleaseStringUTFChars(env, str, path);
+}
 
 #ifdef ENABLE_TURNIP_LOADER
 static bool load_turnip_vulkan(void) {
@@ -23,6 +37,9 @@ static bool load_turnip_vulkan(void) {
     if(!linker_ns_load(mojoexec_native_dir)) return NULL;
     void* linkerhook = linker_ns_dlopen("liblinkerhook.so", RTLD_LOCAL | RTLD_NOW);
     if(linkerhook == NULL) return NULL;
+    // Override qgl_config path. This lib might fail loading, but that's ok
+    void* fopen_hook = linker_ns_dlopen("libmojoexec_fopen_hook.so", RTLD_GLOBAL | RTLD_NOW);
+    if(!fopen_hook) printf("MojoExec: failed to hook fopen!\n");
     void* turnip_driver_handle = linker_ns_dlopen("libvulkan_freedreno.so", RTLD_LOCAL | RTLD_NOW);
     if(turnip_driver_handle == NULL) {
         printf("MojoExec: Failed to load Turnip!\n%s\n", dlerror());
@@ -80,4 +97,19 @@ Java_git_artdeell_mojoexec_MojoExec_preloadVulkan(JNIEnv *env, jclass clazz) {
         printf("MojoExec: Failed to preload Turnip!\n");
     }
 #endif
+}
+
+// This function is directly tied to Adreno Vulkan driver hence it's located here
+JNIEXPORT void JNICALL
+Java_git_artdeell_mojoexec_MojoExec_overrideQglConfigPath(JNIEnv *env, jclass clazz,
+                                                          jstring config_path) {
+    save_jvm_string(env, &config_override, config_path);
+}
+
+FILE* mojoexec_acq_qglconfig_handle(const char* mode) {
+    if(config_override) {
+        printf("Overriding QGL config path: %s\n", config_override);
+        return fopen(config_override, mode);
+    }
+    return NULL;
 }

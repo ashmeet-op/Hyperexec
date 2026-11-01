@@ -3,6 +3,7 @@
 //
 
 #include <stdbool.h>
+#include <stdio.h>
 
 #ifndef POJAVLAUNCHER_MOJOEXEC_H
 #define POJAVLAUNCHER_MOJOEXEC_H
@@ -23,5 +24,7 @@ void* mojoexec_acq_egl_handle(void);
 void* mojoexec_acq_gl_handle(void);
 void* mojoexec_acq_gles_handle(void);
 void mojoexec_make_bigcore_affine(void);
+
+FILE* mojoexec_acq_qglconfig_handle(const char* mode);
 
 #endif //POJAVLAUNCHER_MOJOEXEC_H
