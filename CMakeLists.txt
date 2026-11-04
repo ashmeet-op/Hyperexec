@@ -15,7 +15,7 @@ target_include_directories(mojoexec PUBLIC include)
 
 target_compile_definitions(mojoexec PRIVATE _GNU_SOURCE)
 
-target_link_libraries(mojoexec PRIVATE log)
+target_link_libraries(mojoexec PRIVATE log android)
 
 if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
     target_sources(mojoexec PRIVATE driver_helper/arm64_func_locator.c)
