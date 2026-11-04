@@ -24,7 +24,6 @@ void* mojoexec_acq_egl_handle(void);
 void* mojoexec_acq_gl_handle(void);
 void* mojoexec_acq_gles_handle(void);
 void mojoexec_make_bigcore_affine(void);
-bool mojoexec_start_horizon_engine(void* native_window, const char* config_path);
 
 FILE* mojoexec_acq_qglconfig_handle(const char* mode);
 
