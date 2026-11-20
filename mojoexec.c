@@ -20,8 +20,8 @@ bool egl_use_bypass = false;
 
 JNIEXPORT jboolean JNICALL
 Java_git_artdeell_mojoexec_MojoExec_prepareEgl(JNIEnv *env, jclass clazz, jstring egl_path,
-                                               jboolean use_bypass, jboolean use_gles,
-                                               jint gles_version) {
+        jboolean use_bypass, jboolean use_gles,
+        jint gles_version) {
     save_jvm_string(env, &native_egl_path, egl_path);
     if(native_egl_path == NULL) return false;
     if(use_bypass && !get_primary_namespace()) return false;
@@ -45,7 +45,7 @@ Java_git_artdeell_mojoexec_MojoExec_setNativeLibraryDir(JNIEnv *env, jclass claz
 
 JNIEXPORT void JNICALL
 Java_git_artdeell_mojoexec_MojoExec_setDisplayParams(JNIEnv *env, jclass clazz, jint width,
-                                                     jint height, jfloat hz) {
+        jint height, jfloat hz) {
     // TODO: implement setDisplayParams()
     mojoexec_renderspec.disp_width = width;
     mojoexec_renderspec.disp_height = height;
@@ -61,4 +61,3 @@ void* mojoexec_acq_egl_handle() {
     }
     else return dlopen(native_egl_path, flags);
 }
-
