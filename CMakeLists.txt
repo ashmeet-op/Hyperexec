@@ -8,7 +8,8 @@ add_library(mojoexec SHARED
         affinity.c
         driver_helper/nsbypass.c
         driver_helper/fake_dlfcn.c
-        driver_helper/func_locator.c)
+        driver_helper/func_locator.c
+        utils.c)
 
 target_include_directories(mojoexec PRIVATE ".")
 target_include_directories(mojoexec PUBLIC include)
