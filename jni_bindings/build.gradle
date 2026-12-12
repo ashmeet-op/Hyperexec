@@ -7,7 +7,8 @@ android {
     compileSdk 37
 
     defaultConfig {
-        minSdk 21
+        minSdk 27
+        targetSdk 37
         consumerProguardFiles "consumer-rules.pro"
     }
 
@@ -21,6 +22,11 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
+    lint {
+        disable 'CheckReleaseAarMetadata'
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
